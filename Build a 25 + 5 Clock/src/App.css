@@ -1,0 +1,175 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.App {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  max-width: 500px;
+  width: 90%;
+}
+
+h1 {
+  color: #333;
+  margin-bottom: 30px;
+  font-size: 2.5em;
+  font-weight: 300;
+}
+
+.break-length,
+.session-length {
+  margin: 20px 0;
+}
+
+.break-length h2,
+.session-length h2 {
+  color: #555;
+  margin-bottom: 15px;
+  font-size: 1.2em;
+  font-weight: 500;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.controls button {
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.2em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: bold;
+}
+
+.controls button:hover:not(:disabled) {
+  background: #5a6fd8;
+  transform: scale(1.1);
+}
+
+.controls button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.controls span {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #333;
+  min-width: 30px;
+}
+
+.timer {
+  margin-top: 40px;
+  padding: 30px;
+  background: #f8f9fa;
+  border-radius: 15px;
+  border: 2px solid #e9ecef;
+}
+
+.timer h2 {
+  color: #555;
+  margin-bottom: 20px;
+  font-size: 1.5em;
+  font-weight: 500;
+}
+
+#time-left {
+  font-size: 3em;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 25px;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+}
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.timer-controls button {
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.timer-controls button:hover {
+  background: #218838;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+#reset {
+  background: #dc3545;
+}
+
+#reset:hover {
+  background: #c82333;
+  box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .App {
+    padding: 20px;
+    margin: 20px;
+  }
+  
+  h1 {
+    font-size: 2em;
+  }
+  
+  #time-left {
+    font-size: 2.5em;
+  }
+  
+  .controls {
+    gap: 15px;
+  }
+  
+  .controls button {
+    width: 35px;
+    height: 35px;
+    font-size: 1em;
+  }
+  
+  .timer-controls {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .timer-controls button {
+    width: 100%;
+    max-width: 120px;
+  }
+}

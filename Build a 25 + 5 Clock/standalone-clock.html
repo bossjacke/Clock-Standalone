@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25 + 5 Clock - Standalone</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .App {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .break-length,
+        .session-length {
+            margin: 20px 0;
+        }
+
+        .break-length h2,
+        .session-length h2 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .controls button:hover:not(:disabled) {
+            background: #5a6fd8;
+            transform: scale(1.1);
+        }
+
+        .controls button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .controls span {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            min-width: 30px;
+        }
+
+        .timer {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .timer h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: 500;
+        }
+
+        #time-left {
+            font-size: 3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 25px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .timer-controls button {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .timer-controls button:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        #reset {
+            background: #dc3545;
+        }
+
+        #reset:hover {
+            background: #c82333;
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .App {
+                padding: 20px;
+                margin: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            #time-left {
+                font-size: 2.5em;
+            }
+            
+            .controls {
+                gap: 15px;
+            }
+            
+            .controls button {
+                width: 35px;
+                height: 35px;
+                font-size: 1em;
+            }
+            
+            .timer-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .timer-controls button {
+                width: 100%;
+                max-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        function App() {
+            const [breakLength, setBreakLength] = useState(5);
+            const [sessionLength, setSessionLength] = useState(25);
+            const [timeLeft, setTimeLeft] = useState(25 * 60); // Convert to seconds
+            const [isRunning, setIsRunning] = useState(false);
+            const [currentSession, setCurrentSession] = useState('Session'); // 'Session' or 'Break'
+            const intervalRef = useRef(null);
+            const audioRef = useRef(null);
+
+            // Format time in mm:ss
+            const formatTime = (seconds) => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            };
+
+            // Play beep sound
+            const playBeep = () => {
+                if (audioRef.current) {
+                    audioRef.current.play();
+                }
+            };
+
+            // Handle break decrement
+            const handleBreakDecrement = () => {
+                if (breakLength > 1 && !isRunning) {
+                    setBreakLength(breakLength - 1);
+                }
+            };
+
+            // Handle break increment
+            const handleBreakIncrement = () => {
+                if (breakLength < 60 && !isRunning) {
+                    setBreakLength(breakLength + 1);
+                }
+            };
+
+            // Handle session decrement
+            const handleSessionDecrement = () => {
+                if (sessionLength > 1 && !isRunning) {
+                    setSessionLength(sessionLength - 1);
+                    setTimeLeft((sessionLength - 1) * 60);
+                }
+            };
+
+            // Handle session increment
+            const handleSessionIncrement = () => {
+                if (sessionLength < 60 && !isRunning) {
+                    setSessionLength(sessionLength + 1);
+                    setTimeLeft((sessionLength + 1) * 60);
+                }
+            };
+
+            // Start/Pause timer
+            const handleStartStop = () => {
+                setIsRunning(!isRunning);
+            };
+
+            // Reset timer
+            const handleReset = () => {
+                setIsRunning(false);
+                setBreakLength(5);
+                setSessionLength(25);
+                setTimeLeft(25 * 60);
+                setCurrentSession('Session');
+                if (audioRef.current) {
+                    audioRef.current.pause();
+                    audioRef.current.currentTime = 0;
+                }
+            };
+
+            // Timer effect
+            useEffect(() => {
+                if (isRunning && timeLeft > 0) {
+                    intervalRef.current = setInterval(() => {
+                        setTimeLeft(timeLeft - 1);
+                    }, 1000);
+                } else if (timeLeft === 0) {
+                    playBeep();
+                    if (currentSession === 'Session') {
+                        setCurrentSession('Break');
+                        setTimeLeft(breakLength * 60);
+                    } else {
+                        setCurrentSession('Session');
+                        setTimeLeft(sessionLength * 60);
+                    }
+                } else {
+                    clearInterval(intervalRef.current);
+                }
+
+                return () => clearInterval(intervalRef.current);
+            }, [isRunning, timeLeft, currentSession, breakLength, sessionLength]);
+
+            // Update time left when session changes
+            useEffect(() => {
+                if (!isRunning && currentSession === 'Session') {
+                    setTimeLeft(sessionLength * 60);
+                } else if (!isRunning && currentSession === 'Break') {
+                    setTimeLeft(breakLength * 60);
+                }
+            }, [sessionLength, breakLength, currentSession, isRunning]);
+
+            return (
+                <div className="App">
+                    <h1>25 + 5 Clock</h1>
+                    
+                    {/* Break Length Section */}
+                    <div className="break-length">
+                        <h2 id="break-label">Break Length</h2>
+                        <div className="controls">
+                            <button 
+                                id="break-decrement" 
+                                onClick={handleBreakDecrement}
+                                disabled={isRunning}
+                            >
+                                -
+                            </button>
+                            <span id="break-length">{breakLength}</span>
+                            <button 
+                                id="break-increment" 
+                                onClick={handleBreakIncrement}
+                                disabled={isRunning}
+                            >
+                                +
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Session Length Section */}
+                    <div className="session-length">
+                        <h2 id="session-label">Session Length</h2>
+                        <div className="controls">
+                            <button 
+                                id="session-decrement" 
+                                onClick={handleSessionDecrement}
+                                disabled={isRunning}
+                            >
+                                -
+                            </button>
+                            <span id="session-length">{sessionLength}</span>
+                            <button 
+                                id="session-increment" 
+                                onClick={handleSessionIncrement}
+                                disabled={isRunning}
+                            >
+                                +
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Timer Section */}
+                    <div className="timer">
+                        <h2 id="timer-label">{currentSession}</h2>
+                        <div id="time-left">{formatTime(timeLeft)}</div>
+                        <div className="timer-controls">
+                            <button id="start_stop" onClick={handleStartStop}>
+                                {isRunning ? 'Pause' : 'Start'}
+                            </button>
+                            <button id="reset" onClick={handleReset}>
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Audio element for beep */}
+                    <audio
+                        id="beep"
+                        ref={audioRef}
+                        src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmAcADWH0fPTgjAIGGG57OhYFgk"
+                        preload="auto"
+                    />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
